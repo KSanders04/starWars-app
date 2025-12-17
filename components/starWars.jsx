@@ -5,6 +5,7 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
+import ItemCard from "./itemCard";
 import "./starWars.css";
 
 function StarWars() {
@@ -77,111 +78,6 @@ function StarWars() {
       setLoading(false);
     }
   };
-
-  function ItemCard({ item }) {
-    const isPerson = item.birth_year !== undefined;
-    const isFilm = item.director !== undefined;
-    const isPlanet = item.climate !== undefined;
-    const isStarship = item.starship_class !== undefined;
-    const isVehicle = item.vehicle_class !== undefined;
-
-    return (
-      <div className="card">
-        <h2>{item.name || item.title}</h2>
-
-        {isPerson && (
-          <>
-            <p>
-              <strong>Homeworld:</strong> {item.homeworld}
-            </p>
-            <p>
-              <strong>Height:</strong> {(item.height / 30.48).toFixed(2)} ft
-            </p>
-            <p>
-              <strong>Eye Color:</strong> {item.eye_color}
-            </p>
-            <p>
-              <strong>Films:</strong> {item.films?.join(", ")}
-            </p>
-            <p>
-              <strong>Species:</strong> {item.species?.join(", ")}
-            </p>
-            <p>
-              <strong>Starships:</strong> {item.starships?.join(", ")}
-            </p>
-            <p>
-              <strong>Vehicles:</strong> {item.vehicles?.join(", ")}
-            </p>
-          </>
-        )}
-
-        {isFilm && (
-          <>
-            <p>
-              <strong>Episode:</strong> {item.episode_id}
-            </p>
-            <p>
-              <strong>Director:</strong> {item.director}
-            </p>
-            <p>
-              <strong>Producer:</strong> {item.producer}
-            </p>
-            <p>
-              <strong>Release Date:</strong> {item.release_date}
-            </p>
-          </>
-        )}
-
-        {isPlanet && (
-          <>
-            <p>
-              <strong>Climate:</strong> {item.climate}
-            </p>
-            <p>
-              <strong>Terrain:</strong> {item.terrain}
-            </p>
-            <p>
-              <strong>Population:</strong> {item.population}
-            </p>
-          </>
-        )}
-
-        {isStarship && (
-          <>
-            <p>
-              <strong>Model:</strong> {item.model}
-            </p>
-            <p>
-              <strong>Manufacturer:</strong> {item.manufacturer}
-            </p>
-            <p>
-              <strong>Class:</strong> {item.starship_class}
-            </p>
-            <p>
-              <strong>Cost:</strong> {item.cost_in_credits}
-            </p>
-          </>
-        )}
-
-        {isVehicle && (
-          <>
-            <p>
-              <strong>Model:</strong> {item.model}
-            </p>
-            <p>
-              <strong>Manufacturer:</strong> {item.manufacturer}
-            </p>
-            <p>
-              <strong>Class:</strong> {item.vehicle_class}
-            </p>
-            <p>
-              <strong>Cost:</strong> {item.cost_in_credits}
-            </p>
-          </>
-        )}
-      </div>
-    );
-  }
 
   return (
     <div className="container">
