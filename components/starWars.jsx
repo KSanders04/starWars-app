@@ -1,162 +1,25 @@
-import { useState, useRef } from "react";
-import * as React from "react";
-import Box from "@mui/material/Box";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import ItemCard from "./itemCard";
+import { useStarWarsSearch } from "../hooks/useStarWarsSearch";
+import Logo from "./ui/Logo";
+import SearchBar from "./ui/SearchBar";
+import LoadingIndicator from "./ui/LoadingIndicator";
+import ResultsList from "./ui/ResultsList";
+import ErrorMessage from "./ui/ErrorMessage";
 import "./starWars.css";
 
 function StarWars() {
-  const inputRef = useRef();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [option, setOption] = React.useState("");
-
-  async function expandUrls(urls) {
-    if (!urls || urls.length === 0) return [];
-    return await Promise.all(urls.map((u) => fetch(u).then((r) => r.json())));
-  }
-
-  const handleChange = async (event) => {
-    const value = event.target.value;
-    setOption(value);
-    setItems([]);
-    inputRef.current.value = "";
-  };
-
-  async function expandData(person) {
-    const [films, species, starships, vehicles, homeworld] = await Promise.all([
-      expandUrls(person.films),
-      expandUrls(person.species),
-      expandUrls(person.starships),
-      expandUrls(person.vehicles),
-      person.homeworld ? fetch(person.homeworld).then((r) => r.json()) : null,
-    ]);
-
-    return {
-      ...person,
-      films: films.length ? films.map((f) => f.title) : ["Unknown"],
-      species: species.length ? species.map((s) => s.name) : ["Human"],
-      starships: starships.length ? starships.map((s) => s.name) : ["Unknown"],
-      vehicles: vehicles.length ? vehicles.map((v) => v.name) : ["Unknown"],
-      homeworld: homeworld ? homeworld.name : "Unknown",
-    };
-  }
-
-  const search = async (query) => {
-    setLoading(true);
-
-    if (!option) {
-      setLoading(false);
-      return alert("Please select an option.");
-    }
-
-    try {
-      let url = `https://swapi.dev/api/${option}/?search=${query}`;
-      let all = [];
-
-      while (url) {
-        const res = await fetch(url);
-        const data = await res.json();
-
-        if (!data.results || data.results.length === 0) {
-          setLoading(false);
-          return alert("No results. Blame the stormtroopers.");
-        }
-
-        all.push(...data.results);
-        url = data.next;
-      }
-
-      const expanded = await Promise.all(all.map(expandData));
-      setItems(expanded);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { items, loading, error, category, search, handleCategoryChange } =
+    useStarWarsSearch();
 
   return (
     <div className="container">
-      <img
-        src="../src/assets/images/starWarsLogo.png"
-        className="logo"
-        alt="Star Wars Logo"
+      <Logo />
+      <SearchBar
+        category={category}
+        onCategoryChange={handleCategoryChange}
+        onSearch={search}
       />
-
-      <div className="searchContainer">
-        <Box sx={{ minWidth: 120 }}>
-          <FormControl
-            fullWidth
-            sx={{
-              bgcolor: "black",
-              "& .MuiInputLabel-root": { color: "#000" },
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: "#ffc103" },
-                "&:hover fieldset": { borderColor: "#ffea00" },
-                "&.Mui-focused fieldset": { borderColor: "#ffc103" },
-              },
-              "& .MuiSelect-select": {
-                color: "#FFFFFF",
-              },
-            }}
-          >
-            <InputLabel id="demo-simple-select-label" className="itemTitle">
-              Select
-            </InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              id="demo-simple-select"
-              value={option}
-              label="Select"
-              onChange={handleChange}
-            >
-              <MenuItem value="people">People</MenuItem>
-              <MenuItem value="films">Films</MenuItem>
-              <MenuItem value="planets">Planets</MenuItem>
-              <MenuItem value="vehicles">Vehicles</MenuItem>
-              <MenuItem value="starships">Starships</MenuItem>
-            </Select>
-          </FormControl>
-        </Box>
-        <input
-          className="searchBox"
-          ref={inputRef}
-          type="text"
-          placeholder="Search..."
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              search(inputRef.current.value);
-            }
-          }}
-        />
-        <button
-          className="searchButton"
-          onClick={() => search(inputRef.current.value)}
-        >
-          Search
-        </button>
-      </div>
-
-      {loading ? (
-        <>
-          <img
-            src="../src/assets/images/deathStar.png"
-            className="loadingLogo"
-            alt="Star Wars Logo"
-          />
-          <div className="loading">In a galaxy far, far away...</div>
-        </>
-      ) : (
-        <div className="peopleList">
-          {items.map((item) => (
-            <ItemCard key={item.url} item={item} />
-          ))}
-        </div>
-      )}
+      {error && <ErrorMessage message={error} />}
+      {loading ? <LoadingIndicator /> : <ResultsList items={items} />}
     </div>
   );
 }
